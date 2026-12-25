@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestra Navidad y Primer Aniversario</title>
+    <!-- Tailwind CSS para diseño responsivo y utilidades -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Great Vibes (títulos románticos) y Lora (texto clásico legible) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Variables de color para facilitar la personalización */
+        :root {
+            --bg-forest: #0a1f18;
+            --bg-night: #061310;
+            --burgundy: #5e1118;
+            --burgundy-dark: #3d090e;
+            --gold: #d4af37;
+            --gold-light: #f3e5ab;
+            --parchment: #fcf7eb;
+            --parchment-edge: #efe4cc;
+            --ink: #3a2a24;
+        }
+
+        body {
+            font-family: 'Lora', serif;
+            background: radial-gradient(circle at 50% 30%, #123328 0%, var(--bg-forest) 55%, var(--bg-night) 100%);
+            color: var(--ink);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .font-script {
+            font-family: 'Great Vibes', cursive;
+        }
+
+        /* Luces cálidas bokeh en el fondo */
+        .bokeh {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(28px);
+            opacity: 0.18;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatBokeh 12s infinite ease-in-out alternate;
+        }
+
+        @keyframes floatBokeh {
+            0% { transform: translateY(0px) scale(1); opacity: 0.14; }
+            100% { transform: translateY(-24px) scale(1.12); opacity: 0.24; }
+        }
+
+        /* Contenedor de nieve */
+        #snow-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: rgba(255, 255, 255, 0.75);
+            user-select: none;
+            pointer-events: none;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(105vh) translateX(25px) rotate(360deg);
+            }
+        }
+
+        /* Escena 3D del librito */
+        .book-stage {
+            perspective: 1800px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .book-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 560px;
+            min-height: 620px;
+            transition: transform 0.6s ease;
+        }
+
+        /* Estilo base de cada página */
+        .page {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 6px 18px 18px 6px;
+            box-shadow:
+                0 25px 50px -12px rgba(0, 0, 0, 0.65),
+                inset 18px 0 30px -12px rgba(0, 0, 0, 0.15);
+            opacity: 0;
+            pointer-events: none;
+            transform: rotateY(14deg) translateX(24px) scale(0.97);
+            transform-origin: left center;
+            transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #d4af37 transparent;
+        }
+
+        .page.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: rotateY(0deg) translateX(0) scale(1);
+            z-index: 5;
+        }
+
+        .page.prev-out {
+            opacity: 0;
+            transform: rotateY(-18deg) translateX(-24px) scale(0.97);
+            z-index: 2;
+        }
+
+        /* Portada y Contraportada color vino tinto */
+        .page-cover {
+            background: linear-gradient(145deg, var(--burgundy) 0%, var(--burgundy-dark) 100%);
+            color: var(--gold-light);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            border-left: 10px solid #2b060a;
+            box-shadow:
+                0 30px 60px rgba(0, 0, 0, 0.75),
+                inset 0 0 60px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Marco dorado interior de la portada */
+        .gold-frame {
+            border: 2px solid var(--gold);
+            position: relative;
+        }
+        .gold-frame::before {
+            content: '';
+            position: absolute;
+            inset: 6px;
+            border: 1px solid rgba(212, 175, 55, 0.55);
+            pointer-events: none;
+        }
+
+        /* Páginas interiores tipo pergamino crema */
+        .page-paper {
+            background:
+                radial-gradient(circle at top right, rgba(255,255,255,0.6), transparent 60%),
+                linear-gradient(to right, #e8dcc0 0%, var(--parchment) 5%, var(--parchment) 96%, var(--parchment-edge) 100%);
+            border: 1px solid #d6c5a3;
+            border-left: 8px solid #5e1118;
+        }
+
+        /* Tarjetas tipo Polaroid */
+        .polaroid {
+            background: #ffffff;
+            padding: 8px 8px 22px 8px;
+            box-shadow: 0 8px 20px rgba(58, 42, 36, 0.18);
+            border: 1px solid #e6dfd1;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .polaroid:hover {
+            transform: rotate(0deg) scale(1.04) !important;
+            box-shadow: 0 14px 26px rgba(58, 42, 36, 0.25);
+            z-index: 10;
+        }
+
+        /* Vales interactivos */
+        .coupon {
+            position: relative;
+            background: #fffdf8;
+            border: 1.5px dashed var(--gold);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        .coupon:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(94, 17, 24, 0.12);
+        }
+
+        .stamp {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-14deg) scale(2.2);
+            border: 3px solid #9e1b24;
+            color: #9e1b24;
+            padding: 4px 16px;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            border-radius: 6px;
+            background: rgba(255, 250, 240, 0.88);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .coupon.redeemed {
+            opacity: 0.82;
+            border-style: solid;
+            border-color: #9e1b24;
+        }
+        .coupon.redeemed .stamp {
+            opacity: 1;
+            transform: translate(-50%, -50%) rotate(-14deg) scale(1);
+        }
+
+        /* Botones de navegación elegantes */
+        .btn-gold {
+            background: linear-gradient(135deg, #d4af37 0%, #b88c24 100%);
+            color: #2c0b0e;
+            font-weight: 600;
+            box-shadow: 0 6px 18px rgba(212, 175, 55, 0.35);
+            transition: all 0.25s ease;
+        }
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(212, 175, 55, 0.5);
+        }
+
+        .nav-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 9999px;
+            background: rgba(243, 229, 171, 0.35);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .nav-dot.active {
+            width: 28px;
+            background: var(--gold);
+        }
+
+        /* Efecto de giro sutil para el ícono de música */
+        .music-playing svg {
+            animation: pulseNote 1.8s infinite ease-in-out;
+        }
+        @keyframes pulseNote {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.16); }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4 sm:p-6">
+
+    <!-- Luces cálidas bokeh decorativas -->
+    <div class="bokeh w-64 h-64 bg-amber-300 top-10 left-8"></div>
+    <div class="bokeh w-80 h-80 bg-yellow-200 bottom-10 right-10" style="animation-delay: -4s;"></div>
+    <div class="bokeh w-52 h-52 bg-red-400 top-1/2 left-1/4" style="animation-delay: -7s;"></div>
+
+    <!-- Contenedor de nieve animada -->
+    <div id="snow-container" aria-hidden="true"></div>
+
+  <!-- Botón flotante de música (esquina superior derecha) -->
+<audio id="bg-music" loop preload="metadata" src="cancion.mp3"></audio>
+<button id="music-toggle"
+    class="fixed top-4 right-4 z-50 flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#3d090e]/85 border border-[#d4af37]/60 text-[#f3e5ab] text-xs sm:text-sm backdrop-blur-sm shadow-lg hover:bg-[#5e1118] transition"
+    aria-label="Activar o pausar música">
+    <svg id="music-icon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-[#d4af37]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+    </svg>
+    <span id="music-label">Música: Off</span>
+</button>
+
+    <!-- Pequeño aviso flotante (sin usar alert) -->
+    <div id="toast-msg" class="fixed top-16 right-4 z-50 max-w-xs px-4 py-2.5 rounded-xl bg-[#fcf7eb] text-[#3a2a24] border border-[#d4af37] shadow-xl text-xs opacity-0 pointer-events-none transition-opacity duration-300">
+        Para activar música real, agrega tu archivo MP3 en el código donde dice <b>EDITAR AQUÍ</b>.
+    </div>
+
+    <!-- Escenario principal del librito -->
+    <main class="book-stage w-full flex flex-col items-center justify-center my-auto py-4">
+        <div class="book-wrapper" id="book">
+
+            <!-- ==========================================
+                 PÁGINA 0: PORTADA
+                 ========================================== -->
+            <section class="page page-cover active p-5 sm:p-7 flex flex-col" data-page="0">
+                <div class="gold-frame flex-1 rounded-sm p-6 sm:p-8 flex flex-col items-center justify-between text-center">
+                    
+                    <!-- Detalle superior festivo (estrella SVG) -->
+                    <div class="flex flex-col items-center gap-2 mt-2">
+                        <svg class="w-10 h-10 text-[#d4af37]" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2l2.39 6.62L21 11l-6.61 2.38L12 20l-2.39-6.62L3 11l6.61-2.38L12 2z"/>
+                        </svg>
+                        <span class="uppercase tracking-[0.28em] text-[11px] text-[#e8cf7a]">Edición Especial</span>
+                    </div>
+
+                    <!-- Título Principal -->
+                    <div class="space-y-4 my-4">
+                        <h1 class="font-script text-5xl sm:text-6xl text-[#f3e5ab] leading-tight drop-shadow-md">
+                            Para Ninoska
+                        </h1>
+                        <div class="w-24 h-[1px] bg-[#d4af37]/70 mx-auto"></div>
+                        <p class="italic text-base sm:text-lg text-[#f3e5ab]/90">
+                            Un pequeño libro para nuestra Navidad<br>
+				y Primer Aniversario
+                        </p>
+                    </div>
+
+                    <!-- Nombres y botón de abrir -->
+                    <div class="flex flex-col items-center gap-6 mb-2 w-full">
+                        <p class="text-sm sm:text-base tracking-widest uppercase text-[#d4af37] font-medium">
+                            Con todo mi amor, Steven
+                        </p>
+
+                        <button onclick="nextPage()" class="btn-gold px-8 py-3 rounded-full text-sm tracking-wide flex items-center gap-2 cursor-pointer">
+                            <span>Abrir libro</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 PÁGINA 1 - CAPÍTULO I: EL TIEMPO Y EL MILAGRO
+                 ========================================== -->
+            <section class="page page-paper p-7 sm:p-10 flex flex-col justify-between" data-page="1">
+                <div class="text-center mt-2">
+                    <span class="text-[11px] uppercase tracking-[0.25em] text-[#8c6b32]">Capítulo I</span>
+                    <h2 class="font-script text-4xl sm:text-5xl text-[#5e1118] mt-1">El tiempo y el milagro</h2>
+                    <div class="w-16 h-[1.5px] bg-[#d4af37] mx-auto mt-3"></div>
+                </div>
+
+                <div class="space-y-5 my-auto px-1 sm:px-3 leading-relaxed text-[15px] sm:text-[15.5px] text-[#3a2a24] text-justify">
+                    <p>
+                        Te escribo porque sé que te gusta leer; te gustan los libros, aunque a veces no alcance el tiempo para elegir entre unos minutos más de sueño, el trabajo, ver anime o leer. Es increíble cómo el tiempo, nuestro tesoro más preciado, pasa tan rápido. Un año ya pasó, un año juntos.
+                    </p>
+                    <p>
+                        De todas las personas que este mundo ha creado, con todos los caminos que podríamos haber tomado y todas las vidas que podríamos haber vivido, un milagro imposible del tiempo permitió que mi historia se cruzara con la tuya. Y si paso el resto de mi vida buscando una palabra más grande que afortunado, todavía no creo que sea suficiente para explicar lo que eres para mí.
+                    </p>
+                </div>
+
+                <div class="text-center text-xs text-[#8c6b32]/80 tracking-widest">
+                    — 1 —
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 PÁGINA 2 - CAPÍTULO II: TU PRIMERA VEZ
+                 ========================================== -->
+            <section class="page page-paper p-7 sm:p-10 flex flex-col justify-between" data-page="2">
+                <div class="text-center mt-2">
+                    <span class="text-[11px] uppercase tracking-[0.25em] text-[#8c6b32]">Capítulo II</span>
+                    <h2 class="font-script text-4xl sm:text-5xl text-[#5e1118] mt-1">Tu primera vez</h2>
+                    <div class="w-16 h-[1.5px] bg-[#d4af37] mx-auto mt-3"></div>
+                </div>
+
+                <div class="space-y-5 my-auto px-1 sm:px-3 leading-relaxed text-[15px] sm:text-[15.5px] text-[#3a2a24] text-justify">
+                    <p>
+                        Ha sido sensual y satisfactorio para mí ser tu primera vez… Y quizás piensas: ¿primera vez? Sí, amor: soy la primera persona que ha cambiado la manera en que ves el mundo y la forma en que hacemos posible lo que parecía imposible con los recursos con los que crecimos. Soy el primero en amar cada parte de ti, incluso aquello que a veces quieres mantener oculto; el primero que no temería sacrificar cualquier cosa por ti, quien prendería fuego al mundo entero con tal de que no sientas frío.
+                    </p>
+                </div>
+
+                <div class="text-center text-xs text-[#8c6b32]/80 tracking-widest">
+                    — 2 —
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 PÁGINA 3 - CAPÍTULO III: LA LUNA Y NUESTRO FUTURO
+                 ========================================== -->
+            <section class="page page-paper p-7 sm:p-10 flex flex-col justify-between" data-page="3">
+                <div class="text-center mt-2">
+                    <span class="text-[11px] uppercase tracking-[0.25em] text-[#8c6b32]">Capítulo III</span>
+                    <h2 class="font-script text-4xl sm:text-5xl text-[#5e1118] mt-1">La luna y nuestro futuro</h2>
+                    <div class="w-16 h-[1.5px] bg-[#d4af37] mx-auto mt-3"></div>
+                </div>
+
+                <div class="space-y-5 my-auto px-1 sm:px-3 leading-relaxed text-[15px] sm:text-[15.5px] text-[#3a2a24] text-justify">
+                    <p>
+                        Soy quien susurra tu nombre a la luna cuando te digo «mira lo linda que se ve la luna», para que esa misma luna te recuerde cuando ya no estemos en este mundo. Soy quien te escribe esta carta en forma de un pequeño libro y quien seguirá escribiendo sobre las páginas vacías de nuestro futuro.
+                    </p>
+                    <p class="italic text-[#5e1118] text-center pt-2 text-[16px]">
+                        Qué rico ha sido ser esa primera vez… la primera vez en que comprendes lo que significa el amor.
+                    </p>
+                </div>
+
+                <div class="text-center text-xs text-[#8c6b32]/80 tracking-widest">
+                    — 3 —
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 PÁGINA 4 - CAPÍTULO IV: LO QUE VEO EN TI
+                 ========================================== -->
+            <section class="page page-paper p-7 sm:p-9 flex flex-col justify-between" data-page="4">
+                <div class="text-center mt-1">
+                    <span class="text-[11px] uppercase tracking-[0.25em] text-[#8c6b32]">Capítulo IV</span>
+                    <h2 class="font-script text-4xl sm:text-5xl text-[#5e1118] mt-1">Lo que veo en ti</h2>
+                    <div class="w-16 h-[1.5px] bg-[#d4af37] mx-auto mt-2"></div>
+                </div>
+
+                <div class="space-y-4 my-auto px-1 sm:px-2 leading-relaxed text-[14.5px] sm:text-[15px] text-[#3a2a24] text-justify">
+                    <p>
+                        Desde mi punto de vista, querida, sé que no alcanzas a dimensionar la belleza que llevas contigo: no la de los espejos ni la que se presume en una fotografía, sino la que aparece cuando sonríes, cuando alguien tiene la suerte de encontrarte distraída. Sé que tus ojos guardan la calma azul del mar al amanecer, que tu voz tiene los cánticos más dulces que mi corazón puede escuchar, que tus manos sostienen la delicadeza de una flor sin hacerla temblar y que tu presencia se parece a la luz después de una noche larga.
+                    </p>
+                    <p>
+                        Me preguntaste si la primera vez que te escribí se me ocurrió a mí o lo saqué de internet; pues te diré que normalmente pienso en ti y me inspiro. Es sencillo: es por ti.
+                    </p>
+                </div>
+
+                <div class="text-center text-xs text-[#8c6b32]/80 tracking-widest">
+                    — 4 —
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 PÁGINA 5 - CAPÍTULO V: MI REGALO PARA TI
+                 ========================================== -->
+            <section class="page page-paper p-7 sm:p-9 flex flex-col justify-between" data-page="5">
+                <div class="text-center mt-1">
+                    <span class="text-[11px] uppercase tracking-[0.25em] text-[#8c6b32]">Capítulo V</span>
+                    <h2 class="font-script text-4xl sm:text-5xl text-[#5e1118] mt-1">Mi regalo para ti</h2>
+                    <div class="w-16 h-[1.5px] bg-[#d4af37] mx-auto mt-2"></div>
+                </div>
+
+                <div class="space-y-4 my-auto px-1 sm:px-2 leading-relaxed text-[14.5px] sm:text-[15px] text-[#3a2a24] text-justify">
+                    <p>
+                        Por último, te dije que no te regalaría nada esta Navidad, y no era mentira… pero no porque no tuviera nada que darte, sino porque no encontré un solo regalo que bastara para lo que significas para mí… y recordé una historia bíblica. Cuando el hijo pródigo volvió a casa, el padre le hizo una gran fiesta gastando mucho dinero. El hijo mayor, el que siempre había estado a su lado, se lo reprochó porque a él nunca lo habían celebrado así. Y el padre le respondió con una frase sencilla: «Hijo, tú siempre estás conmigo, y todas mis cosas son tuyas».
+                    </p>
+                    <p>
+                        Hoy, mi regalo más preciado para ti se resume en esas palabras. Todo lo que tengo es tuyo; todo lo que tendré también te pertenece. No necesito envolverte nada en un paquete, porque todo lo que está en mis manos ya pertenece a las tuyas.
+                    </p>
+                </div>
+
+                <div class="text-center text-xs text-[#8c6b32]/80 tracking-widest">
+                    — 5 —
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 PÁGINA 6: CONTRAPORTADA / EPÍLOGO CON FOTO
+                 ========================================== -->
+            <section class="page page-cover p-5 sm:p-7 flex flex-col" data-page="6">
+                <div class="gold-frame flex-1 rounded-sm p-5 sm:p-7 flex flex-col items-center justify-between text-center">
+                    
+                    <div class="mt-1">
+                        <span class="text-[11px] uppercase tracking-[0.28em] text-[#e8cf7a]">Epílogo</span>
+                    </div>
+
+                    <!-- Marco elegante estilo retrato dorado -->
+                    <div class="my-auto flex flex-col items-center gap-4 w-full">
+                        <figure class="m-0">
+    <img src="foto.png"
+         onerror="this.onerror=null; this.src='https://placehold.co/400x480/5e1118/f3e5ab?text=Ninoska+%26+Steven'"
+         alt="Ninoska y Steven"
+         class="w-full h-64 sm:h-72 object-cover object-top rounded-[2px]">
+    <figcaption class="text-[#5e1118] font-script text-2xl mt-3 leading-none">
+        Feliz Navidad 2026 — Ninoska &amp; Steven
+    </figcaption>
+</figure>
+
+                        <p class="text-sm italic text-[#f3e5ab]/90 max-w-xs mx-auto leading-relaxed">
+                            Con todo mi amor, hoy y siempre.
+                        </p>
+                    </div>
+
+                    <button onclick="goToPage(0)" class="mb-1 px-5 py-2 rounded-full border border-[#d4af37]/70 text-[#f3e5ab] text-xs tracking-widest uppercase hover:bg-[#d4af37]/20 transition cursor-pointer">
+                        Volver a la portada
+                    </button>
+
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Controles de navegación inferiores -->
+        <div class="flex items-center justify-between w-full max-w-[560px] mt-6 px-2">
+            <button id="prev-btn" onclick="prevPage()" class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#3d090e]/80 border border-[#d4af37]/50 text-[#f3e5ab] text-xs sm:text-sm hover:bg-[#5e1118] disabled:opacity-35 disabled:cursor-not-allowed transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                </svg>
+                <span>Anterior</span>
+            </button>
+
+            <!-- Indicadores (puntitos) -->
+            <div class="flex items-center gap-2" id="page-dots" aria-label="Indicador de páginas"></div>
+
+            <button id="next-btn" onclick="nextPage()" class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#3d090e]/80 border border-[#d4af37]/50 text-[#f3e5ab] text-xs sm:text-sm hover:bg-[#5e1118] disabled:opacity-35 disabled:cursor-not-allowed transition cursor-pointer">
+                <span>Siguiente</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+            </button>
+        </div>
+    </main>
+
+    <script>
+        const pages = document.querySelectorAll('.page');
+        const totalPages = pages.length;
+        const dotsContainer = document.getElementById('page-dots');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        let currentPage = 0;
+
+        // Crear puntitos indicadores
+        for (let i = 0; i < totalPages; i++) {
+            const dot = document.createElement('button');
+            dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+            dot.setAttribute('aria-label', `Ir a la página ${i + 1}`);
+            dot.onclick = () => goToPage(i);
+            dotsContainer.appendChild(dot);
+        }
+
+        function updateBook() {
+            const dots = document.querySelectorAll('.nav-dot');
+
+            pages.forEach((page, index) => {
+                page.classList.remove('active', 'prev-out');
+                if (index === currentPage) {
+                    page.classList.add('active');
+                } else if (index < currentPage) {
+                    page.classList.add('prev-out');
+                }
+            });
+
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentPage);
+            });
+
+            prevBtn.disabled = currentPage === 0;
+            nextBtn.disabled = currentPage === totalPages - 1;
+        }
+
+        function nextPage() {
+            if (currentPage < totalPages - 1) {
+                currentPage++;
+                updateBook();
+            }
+        }
+
+        function prevPage() {
+            if (currentPage > 0) {
+                currentPage--;
+                updateBook();
+            }
+        }
+
+        function goToPage(index) {
+            if (index >= 0 && index < totalPages) {
+                currentPage = index;
+                updateBook();
+            }
+        }
+
+        // Navegación con flechas del teclado
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextPage();
+            if (e.key === 'ArrowLeft') prevPage();
+        });
+
+        // Soporte para deslizar (swipe) en celular
+        let touchStartX = 0;
+        let touchEndX = 0;
+        const bookEl = document.getElementById('book');
+
+        bookEl.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        bookEl.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 50) {
+                if (diff > 0) nextPage();
+                else prevPage();
+            }
+        }, { passive: true });
+
+        // Activar / desactivar sello de "Canjeado" en los vales
+        function toggleCoupon(el) {
+            el.classList.toggle('redeemed');
+        }
+
+        // Generar nieve suave animada
+        function createSnowflakes() {
+            const container = document.getElementById('snow-container');
+            const symbols = ['❄', '❅', '•', '·'];
+            const count = 36;
+
+            for (let i = 0; i < count; i++) {
+                const flake = document.createElement('span');
+                flake.className = 'snowflake';
+                flake.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                flake.style.left = Math.random() * 100 + 'vw';
+                flake.style.fontSize = (Math.random() * 12 + 8) + 'px';
+                flake.style.opacity = Math.random() * 0.6 + 0.25;
+                flake.style.animationDuration = (Math.random() * 10 + 9) + 's';
+                flake.style.animationDelay = (Math.random() * 10) + 's';
+                container.appendChild(flake);
+            }
+        }
+
+        // Control del botón de música
+        const musicBtn = document.getElementById('music-toggle');
+        const musicLabel = document.getElementById('music-label');
+        const toastMsg = document.getElementById('toast-msg');
+        let isMusicOn = false;
+
+        musicBtn.addEventListener('click', () => {
+            const audio = document.getElementById('bg-music');
+            if (audio) {
+                if (isMusicOn) {
+                    audio.pause();
+                    isMusicOn = false;
+                    musicLabel.textContent = 'Música: Off';
+                    musicBtn.classList.remove('music-playing');
+                } else {
+                    audio.play().catch(() => {});
+                    isMusicOn = true;
+                    musicLabel.textContent = 'Música: On';
+                    musicBtn.classList.add('music-playing');
+                }
+            } else {
+                // Mostrar aviso elegante si aún no se ha puesto un MP3
+                toastMsg.classList.remove('opacity-0');
+                setTimeout(() => toastMsg.classList.add('opacity-0'), 4000);
+            }
+        });
+
+        // Iniciar estado del libro y nieve
+        updateBook();
+        createSnowflakes();
+    </script>
+</body>
+</html>
